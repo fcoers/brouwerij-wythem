@@ -15,6 +15,8 @@
   --schuim: #f7f0e1;
   --klei-licht: #d8ccb6;
   --wit: #ffffff;
+  /* introtekst in de kop: tussen kleizwart en steen, 9,5:1 op de achterwand */
+  --kleibruin: #3b3530;
 
   --r-lg: 20px;
   --s-sm: 8px;
@@ -111,8 +113,9 @@ h2.klei { font-size: clamp(34px, 4.2vw, 44px); line-height: 1.12; }
 /* de randen van de render lopen zacht over in de achterwand van de pagina */
 .kop-beeld { -webkit-mask-image: linear-gradient(to bottom, #000 90%, transparent); mask-image: linear-gradient(to bottom, #000 90%, transparent); }
 /* Alle lagen zijn even groot en worden hetzelfde bijgesneden, zodat ze precies op elkaar passen.
-   Ze schuiven langzamer dan de pagina, dus boven komt nooit een rand vrij zolang de kop bovenaan staat. */
-.laag { position: absolute; inset: 0; will-change: transform; }
+   De verschuiving wordt in useParallax begrensd op de scrollafstand; de 6% overmaat boven vangt daarnaast
+   het frame op waarin Safari al verder gescrold is dan het script weet. Zo komt boven nooit een rand vrij. */
+.laag { position: absolute; inset: -6% 0 0 0; will-change: transform; }
 .laag img { width: 100%; height: 100%; object-fit: cover; object-position: 70% 70%; }
 
 .kop-tekst {
@@ -128,7 +131,7 @@ h2.klei { font-size: clamp(34px, 4.2vw, 44px); line-height: 1.12; }
   max-width: 9.5em;
   margin-bottom: var(--s-lg);
 }
-.kop-intro { font-size: 18px; line-height: 1.65; max-width: 30em; color: #3b3530; margin-bottom: var(--s-xl); }
+.kop-intro { font-size: 18px; line-height: 1.65; max-width: 30em; color: var(--kleibruin); margin-bottom: var(--s-xl); }
 .kop-tekst > * { max-width: min(560px, 46vw); }
 
 /* ---- secties ---- */
@@ -140,6 +143,7 @@ h2.klei { font-size: clamp(34px, 4.2vw, 44px); line-height: 1.12; }
 /* ---- videospeler (lite-embed) ---- */
 .speler { position: relative; aspect-ratio: 16 / 9; border-radius: var(--r-lg); overflow: hidden; background: var(--kleizwart); }
 .speler iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.speler-form { margin: 0; }
 .speler-knop { all: unset; position: absolute; inset: 0; cursor: pointer; }
 .speler-knop img { width: 100%; height: 100%; object-fit: cover; }
 .speler-knop:focus-visible { outline: 3px solid var(--kleizwart); outline-offset: 3px; border-radius: var(--r-lg); }
@@ -169,13 +173,20 @@ h2.klei { font-size: clamp(34px, 4.2vw, 44px); line-height: 1.12; }
 }
 .pijl:hover:not(:disabled) { background: var(--kleizwart); color: var(--schuim); }
 .pijl:disabled { opacity: 0.3; cursor: default; }
-.carrousel { overflow: hidden; border-radius: 2px; touch-action: pan-y; }
+/* clip in plaats van hidden: het venster is dan geen scrollvenster, dus Safari kan het bij Tab niet zelf
+   verschuiven bovenop de transform. Oudere browsers vallen terug op hidden (plus de reset in onScroll). */
+.carrousel { overflow: hidden; overflow: clip; border-radius: 2px; touch-action: pan-y; }
 .carrousel:focus-visible { outline-offset: 6px; }
 .spoor { display: flex; gap: var(--s-lg); }
-.spoor-beweegt { transition: transform 0.75s var(--zacht); }
+.spoor-beweegt { transition: transform 0.5s var(--zacht); }
 .kaart { flex: 0 0 min(460px, 41%); min-width: 0; }
 .kaart-titel { font: 600 20px/1.3 var(--fredoka); color: var(--kleiletter); margin: var(--s-md) 0 2px; }
 .carrousel-stand { min-height: 0; }
+
+/* zonder JavaScript: geen pijlen, en het venster scrolt gewoon zijwaarts zodat elke kaart bereikbaar is */
+html:not(.js) .pijlen { display: none; }
+html:not(.js) .carrousel { overflow-x: auto; scroll-snap-type: x mandatory; }
+html:not(.js) .kaart { scroll-snap-align: start; }
 
 /* ---- niet te koop ---- */
 .sectie-koop { padding-bottom: var(--s-3xl); }

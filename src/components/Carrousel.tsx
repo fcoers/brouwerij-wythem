@@ -51,9 +51,9 @@ export function Carrousel({ minderBeweging }: { minderBeweging: boolean }) {
     if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.5) naar(index + (dx < 0 ? 1 : -1));
   };
 
-  // Tab naar een kaart buiten beeld: schuif die kaart in beeld
+  // Tab naar een kaart buiten beeld: schuif die kaart in beeld. Het venster zelf scrollt nooit (overflow: clip);
+  // in browsers zonder clip zet onScroll het terug, zodat de browser niet bovenop de transform gaat schuiven.
   const focusKaart = (i: number) => {
-    if (venster.current) venster.current.scrollLeft = 0;
     const zichtbaar = (j: number) => j * maat.stap >= verschuiving - 1 && (j + 1) * maat.stap - verschuiving <= (venster.current?.clientWidth ?? 0) + 1;
     if (!zichtbaar(i)) naar(i);
   };
@@ -84,6 +84,7 @@ export function Carrousel({ minderBeweging }: { minderBeweging: boolean }) {
           onPointerDown={omlaag}
           onPointerUp={omhoog}
           onPointerCancel={() => { veeg.current = null; }}
+          onScroll={(e) => { if (e.currentTarget.scrollLeft) e.currentTarget.scrollLeft = 0; }}
         >
           <ul
             className={`spoor${minderBeweging ? '' : ' spoor-beweegt'}`}

@@ -9,7 +9,8 @@ export function useParallax(kop: RefObject<HTMLElement | null>, lagen: RefObject
   useEffect(() => {
     const el = kop.current;
     if (!el) return;
-    const zet = (y: number) => lagen.current?.forEach((l, i) => { if (l) l.style.transform = y ? `translate3d(0, ${(y * diepte[i]).toFixed(2)}px, 0)` : ''; });
+    const toon = (l: HTMLElement | null, y: number) => { if (l) l.style.transform = y ? `translate3d(0, ${y.toFixed(2)}px, 0)` : ''; };
+    const zet = (y: number) => lagen.current?.forEach((l, i) => toon(l, y * diepte[i]));
     if (uit) { zet(0); return; }
 
     let x = 0, v = 0, frame = 0, vorige = 0, zichtbaar = true;
@@ -24,12 +25,27 @@ export function useParallax(kop: RefObject<HTMLElement | null>, lagen: RefObject
       const p = Math.min(Math.max((window.scrollY + vh - top) / (vh + h), 0), 1);
       return p * h * 0.25;
     };
+    // Breed: een laag mag nooit verder omlaag staan dan de pagina gescrold is, anders komt er boven een rand vrij.
+    // Bij terugscrollen loopt de veer achter; die achterstand wordt daarom zacht afgetopt (tanh): klein blijft hij
+    // gewoon zichtbaar, groot nadert hij de grens zonder die ooit te raken. Geen knik in de snelheid, dus de
+    // beweging blijft langzaam in, langzaam uit.
+    const plaats = (s: number) => {
+      if (window.innerWidth < 1100) { zet(x); return; }
+      const e = x - s;
+      lagen.current?.forEach((l, i) => {
+        const d = diepte[i];
+        if (e <= 0 || d <= 0) { toon(l, x * d); return; }
+        const grens = Math.max(0, (s * (1 - d)) / d - 1); // ruimte voor achterstand, met 1 px marge
+        toon(l, d * s + (grens > 0 ? d * grens * Math.tanh(e / grens) : 0));
+      });
+    };
     const stap = (t: number) => {
       const dt = Math.min(0.05, vorige ? (t - vorige) / 1000 : 1 / 60);
       vorige = t;
-      const a = K * (doel() - x) - D * v;
+      const s = doel();
+      const a = K * (s - x) - D * v;
       v += a * dt; x += v * dt;
-      zet(x);
+      plaats(s);
       if (Math.abs(doel() - x) > 0.1 || Math.abs(v) > 0.1) frame = requestAnimationFrame(stap);
       else { x = doel(); v = 0; zet(x); frame = 0; vorige = 0; }
     };
