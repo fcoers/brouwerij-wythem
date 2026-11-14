@@ -146,7 +146,13 @@ h2.klei { font-size: clamp(34px, 4.2vw, 44px); line-height: 1.12; }
 .speler-form { margin: 0; }
 .speler-knop { all: unset; position: absolute; inset: 0; cursor: pointer; }
 .speler-knop img { width: 100%; height: 100%; object-fit: cover; }
-.speler-knop:focus-visible { outline: 3px solid var(--kleizwart); outline-offset: 3px; border-radius: var(--r-lg); }
+/* Focus: .speler knipt alles buiten de knop weg (overflow: hidden), en in de carrousel knipt het venster ook.
+   Daarom ligt de rand binnen de knop, boven het beeld: de vaste 3 px kleizwart van de site aan de buitenkant,
+   met 3 px schuim erbinnen. Op een lichte thumbnail draagt het kleizwart het contrast, op een donkere het schuim,
+   en naar de achterwand toe staat altijd het kleizwart (14:1). */
+.speler-knop::after { content: ''; position: absolute; inset: 0; border-radius: var(--r-lg); pointer-events: none; }
+.speler-knop:focus-visible { outline: none; }
+.speler-knop:focus-visible::after { box-shadow: inset 0 0 0 3px var(--kleizwart), inset 0 0 0 6px var(--schuim); }
 .play {
   position: absolute; left: 50%; top: 50%; width: 72px; height: 72px; margin: -36px 0 0 -36px;
   display: grid; place-items: center; border-radius: 9999px;
