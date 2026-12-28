@@ -180,8 +180,10 @@ h2.klei { font-size: clamp(34px, 4.2vw, 44px); line-height: 1.12; }
 .pijl:hover:not(:disabled) { background: var(--kleizwart); color: var(--schuim); }
 .pijl:disabled { opacity: 0.3; cursor: default; }
 /* clip in plaats van hidden: het venster is dan geen scrollvenster, dus Safari kan het bij Tab niet zelf
-   verschuiven bovenop de transform. Oudere browsers vallen terug op hidden (plus de reset in onScroll). */
-.carrousel { overflow: hidden; overflow: clip; border-radius: 2px; touch-action: pan-y; }
+   verschuiven bovenop de transform. Oudere browsers vallen terug op hidden (plus de reset in onScroll).
+   In @supports, want de css-verkleiner van Vite 8 gooit een terugval in dezelfde regel weg. */
+.carrousel { overflow: hidden; border-radius: 2px; touch-action: pan-y; }
+@supports (overflow: clip) { .carrousel { overflow: clip; } }
 .carrousel:focus-visible { outline-offset: 6px; }
 .spoor { display: flex; gap: var(--s-lg); }
 .spoor-beweegt { transition: transform 0.5s var(--zacht); }
